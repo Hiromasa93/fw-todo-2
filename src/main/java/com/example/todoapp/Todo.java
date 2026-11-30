@@ -16,6 +16,7 @@ import lombok.Data;
 public class Todo {
 
     private Long id;
+    private Long ownerId;
     private List<Long> tagIds;
     private List<Tag> tags = List.of();
 

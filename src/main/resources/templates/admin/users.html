@@ -1,0 +1,10 @@
+﻿<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ユーザー管理</title><th:block th:replace="~{fragments/theme :: head}"></th:block></head>
+<body><main class="container"><h1 class="page-title">ユーザー管理</h1>
+<p class="flash" role="status" th:if="${message}" th:text="${message}"></p><p><a class="btn" href="/">ToDoへ戻る</a></p>
+<table class="todo-table"><thead><tr><th>ユーザー名</th><th>ロール</th><th>操作</th></tr></thead><tbody>
+<tr th:each="user : ${users}"><td th:text="${user.username}">username</td><td th:text="${user.role}">USER</td><td>
+<form th:action="@{/admin/users/{id}/role(id=${user.id})}" method="post" style="display:inline-flex;gap:.5rem"><select name="role"><option value="USER" th:selected="${user.role == 'USER'}">USER</option><option value="ADMIN" th:selected="${user.role == 'ADMIN'}">ADMIN</option></select><button class="btn" type="submit">ロール変更</button></form>
+<form th:action="@{/admin/users/{id}/delete(id=${user.id})}" method="post" style="display:inline" onsubmit="return confirm('このユーザーを削除しますか？')"><button class="btn sub" type="submit">削除</button></form>
+</td></tr></tbody></table></main></body></html>

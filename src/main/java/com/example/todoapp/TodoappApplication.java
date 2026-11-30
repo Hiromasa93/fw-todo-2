@@ -12,6 +12,13 @@ public class TodoappApplication {
 	@Bean
 	ApplicationRunner ensureDeletedAtColumn(JdbcTemplate jdbcTemplate) {
 		return args -> {
+			Integer ownerColumnCount = jdbcTemplate.queryForObject(
+					"SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() "
+							+ "AND TABLE_NAME = 'todos' AND COLUMN_NAME = 'owner_id'", Integer.class);
+			if (ownerColumnCount != null && ownerColumnCount == 0) {
+				jdbcTemplate.execute("ALTER TABLE todos ADD COLUMN owner_id BIGINT NULL");
+				jdbcTemplate.execute("UPDATE todos SET owner_id = (SELECT id FROM users ORDER BY id LIMIT 1) WHERE owner_id IS NULL");
+			}
 			Integer columnCount = jdbcTemplate.queryForObject(
 					"SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS "
 							+ "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'todos' "
