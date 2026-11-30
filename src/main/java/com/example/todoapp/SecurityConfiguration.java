@@ -31,7 +31,7 @@ public class SecurityConfiguration {
     @Bean
     UserDetailsService userDetailsService(DataSource dataSource) {
         JdbcUserDetailsManager users = new JdbcUserDetailsManager(dataSource);
-        users.setUsersByUsernameQuery("select username, password, true from users where username = ?");
+        users.setUsersByUsernameQuery("select username, password, enabled from users where username = ?");
         users.setAuthoritiesByUsernameQuery("select username, concat('ROLE_', role) from users where username = ?");
         return users;
     }

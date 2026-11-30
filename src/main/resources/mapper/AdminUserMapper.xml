@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.todoapp.AdminUserMapper">
+  <select id="findAll" resultType="com.example.todoapp.AdminUser">SELECT id, username, role, enabled FROM users ORDER BY username</select>
+  <select id="findById" resultType="com.example.todoapp.AdminUser">SELECT id, username, role, enabled FROM users WHERE id = #{id}</select>
+  <select id="countByUsername" resultType="int">SELECT COUNT(*) FROM users WHERE username = #{username}</select>
+  <insert id="insert">INSERT INTO users (username, password, role, enabled) VALUES (#{username}, #{password}, 'USER', TRUE)</insert>
+  <update id="updateRole">UPDATE users SET role = #{role} WHERE id = #{id}</update>
+  <update id="updateEnabled">UPDATE users SET enabled = #{enabled} WHERE id = #{id}</update>
+  <update id="updatePassword">UPDATE users SET password = #{password} WHERE id = #{id}</update>
+  <delete id="deleteTodos">DELETE FROM todos WHERE owner_id = #{id}</delete>
+  <delete id="deleteUser">DELETE FROM users WHERE id = #{id}</delete>
+</mapper>
