@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.example.todoapp.Todo;
+import com.example.todoapp.TodoNotFoundException;
 import com.example.todoapp.TodoService;
 
 import jakarta.validation.Valid;
@@ -41,7 +42,7 @@ public class TodoCrudApiController {
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<?>> get(@PathVariable Long id) {
         Todo todo = todoService.findById(id);
-        if (todo == null) return ResponseEntity.status(404).body(ApiResponse.failure("ToDoが見つかりません"));
+        if (todo == null) throw new TodoNotFoundException(id);
         return ResponseEntity.ok(ApiResponse.success("ToDoを取得しました", TodoDto.from(todo)));
     }
 
@@ -61,17 +62,16 @@ public class TodoCrudApiController {
     public ResponseEntity<ApiResponse<?>> update(@PathVariable Long id, @Valid @RequestBody TodoRequest request,
             BindingResult errors) {
         if (errors.hasErrors()) return badRequest(errors);
-        if (todoService.findById(id) == null) return ResponseEntity.status(404).body(ApiResponse.failure("ToDoが見つかりません"));
+        if (todoService.findById(id) == null) throw new TodoNotFoundException(id);
         Todo todo = toTodo(request);
         todo.setId(id);
-        if (todoService.update(todo) == 0) return ResponseEntity.status(404).body(ApiResponse.failure("ToDoが見つかりません"));
+        if (todoService.update(todo) == 0) throw new TodoNotFoundException(id);
         return ResponseEntity.ok(ApiResponse.success("ToDoを更新しました", TodoDto.from(todoService.findById(id))));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> delete(@PathVariable Long id) {
-        if (todoService.findById(id) == null || todoService.delete(id) == 0)
-            return ResponseEntity.status(404).body(ApiResponse.failure("ToDoが見つかりません"));
+        if (todoService.findById(id) == null || todoService.delete(id) == 0) throw new TodoNotFoundException(id);
         return ResponseEntity.noContent().build();
     }
 

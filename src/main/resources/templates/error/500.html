@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${status} + ' エラー'">エラー</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="container" style="max-width: 42rem; margin: 10vh auto; padding: 2rem; text-align: center;">
+    <p th:text="${status}" style="font-size: 4rem; margin: 0;">500</p>
+    <h1>エラーが発生しました</h1>
+    <p th:text="${message} ?: 'ページを表示できませんでした。'">ページを表示できませんでした。</p>
+    <a th:href="@{/}">ホームへ戻る</a>
+</main>
+</body>
+</html>
