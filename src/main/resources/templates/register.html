@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>アカウント作成 | ToDo</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="container">
+    <h1>アカウント作成</h1>
+    <p th:if="${error}" th:text="${error}" role="alert"></p>
+    <form th:action="@{/register}" method="post">
+        <div class="form-row">
+            <label for="username">ユーザー名</label>
+            <input id="username" name="username" type="text" maxlength="100" autocomplete="username" required>
+        </div>
+        <div class="form-row">
+            <label for="password">パスワード（8〜72文字）</label>
+            <input id="password" name="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+        </div>
+        <div class="form-row">
+            <label for="confirmPassword">パスワード（確認）</label>
+            <input id="confirmPassword" name="confirmPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+        </div>
+        <button class="btn" type="submit">登録</button>
+    </form>
+    <p><a th:href="@{/login}">ログインに戻る</a></p>
+</main>
+</body>
+</html>

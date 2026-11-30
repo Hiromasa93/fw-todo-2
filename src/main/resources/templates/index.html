@@ -11,6 +11,7 @@
     <div th:replace="~{fragments/theme :: controls}"></div>
     <main class="container">
         <h1 class="page-title" th:text="${title}">ToDo</h1>
+        <form th:action="@{/logout}" method="post"><button class="btn" type="submit">ログアウト</button></form>
         <p><a href="/todos">タスク一覧</a> ・ <a href="/profile">プロフィール・ポイント</a></p>
     </main>
     <th:block th:replace="~{fragments/shortcuts :: controls}"></th:block>
