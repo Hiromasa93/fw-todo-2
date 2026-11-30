@@ -31,7 +31,7 @@ public class QuickTodoApiController {
         }
     }
 
-    @PostMapping("/api/todo")
+    @PostMapping("/api/todo/quick")
     public ResponseEntity<?> create(@Valid @RequestBody QuickTodoRequest request, BindingResult errors) {
         if (errors.hasErrors()) {
             List<Map<String, String>> messages = errors.getFieldErrors().stream()
