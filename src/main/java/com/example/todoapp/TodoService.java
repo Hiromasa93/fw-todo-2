@@ -19,30 +19,37 @@ public class TodoService {
     private final GamificationService gamificationService;
     private final JdbcTemplate jdbcTemplate;
     private final TodoOwnership ownership;
+    private final AuditLogService auditLogService;
 
     public TodoService(TodoMapper todoMapper, TagMapper tagMapper, TagService tagService,
-            GamificationService gamificationService, JdbcTemplate jdbcTemplate, TodoOwnership ownership) {
+            GamificationService gamificationService, JdbcTemplate jdbcTemplate, TodoOwnership ownership,
+            AuditLogService auditLogService) {
         this.todoMapper = todoMapper;
         this.tagMapper = tagMapper;
         this.tagService = tagService;
         this.gamificationService = gamificationService;
         this.jdbcTemplate = jdbcTemplate;
         this.ownership = ownership;
+        this.auditLogService = auditLogService;
     }
 
+    @Transactional(readOnly = true)
     public List<Todo> search(String keyword, String category, String order, LocalDate from, LocalDate to) {
         return visible(todoMapper.search(keyword, category, order, from, to, true, false));
     }
 
+    @Transactional(readOnly = true)
     public List<Todo> search(String keyword, String category, String order, LocalDate from, LocalDate to,
             boolean includeCompleted) {
         return visible(todoMapper.search(keyword, category, order, from, to, includeCompleted, false));
     }
 
+    @Transactional(readOnly = true)
     public List<Todo> searchTrash(String keyword, String category, String order, LocalDate from, LocalDate to) {
         return visible(todoMapper.search(keyword, category, order, from, to, true, true));
     }
 
+    @Transactional(readOnly = true)
     public TodoPage searchPage(String keyword, String category, String order,
             boolean includeCompleted, boolean trash, int page) {
         int pageSize = 10;
@@ -69,6 +76,7 @@ public class TodoService {
     public record TodoPage(List<Todo> todos, int currentPage, int totalPages) {
     }
 
+    @Transactional(readOnly = true)
     public Todo findById(Long id) {
         if (!ownership.canAccess(id)) return null;
         Todo todo = todoMapper.findById(id);
@@ -79,7 +87,7 @@ public class TodoService {
         return todo;
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public int create(Todo todo) {
         log.info("Creating todo id={}", todo.getId());
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -87,10 +95,11 @@ public class TodoService {
         List<Tag> tags = tagService.resolve(todo.getTagIds());
         int inserted = todoMapper.insert(todo);
         saveTags(todo, tags);
+        auditLogService.record("TODO_CREATED", todo.getId(), "created");
         return inserted;
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public int update(Todo todo) {
         log.info("Updating todo id={}", todo.getId());
         if (!ownership.canAccess(todo.getId())) return 0;
@@ -109,6 +118,7 @@ public class TodoService {
             if (saved != null) {
                 todo.setCompletedAt(saved.getCompletedAt());
             }
+            auditLogService.record("TODO_UPDATED", todo.getId(), "updated");
         }
         return updated;
     }
@@ -123,25 +133,35 @@ public class TodoService {
         todo.setTagIds(ids);
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public int togglePinned(Long id) {
         if (!ownership.canAccess(id)) return 0;
-        return todoMapper.togglePinned(id);
+        int updated = todoMapper.togglePinned(id);
+        if (updated > 0) auditLogService.record("TODO_PIN_TOGGLED", id, "pinned state changed");
+        return updated;
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public int delete(Long id) {
         log.info("Deleting todo id={}", id);
         if (!ownership.canAccess(id)) return 0;
-        return todoMapper.deleteById(id);
+        int deleted = todoMapper.deleteById(id);
+        if (deleted > 0) auditLogService.record("TODO_DELETED", id, "deleted");
+        return deleted;
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public int deleteAll(List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        return todoMapper.deleteByIds(ids.stream().filter(ownership::canAccess).toList());
+        List<Long> allowed = ids.stream().filter(ownership::canAccess).toList();
+        int deleted = todoMapper.deleteByIds(allowed);
+        if (deleted > 0) auditLogService.record("TODO_BULK_DELETED", null, "count=" + deleted);
+        return deleted;
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public int updateStatusAll(List<Long> ids, boolean completed) {
         if (ids == null || ids.isEmpty()) {
             return 0;
@@ -153,13 +173,17 @@ public class TodoService {
             todo.setCompletedAt(java.time.LocalDateTime.now());
             gamificationService.awardCompletion(todo);
         }
+        if (updated > 0) auditLogService.record("TODO_STATUS_BULK_UPDATED", null, "count=" + updated);
         return updated;
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public int restore(Long id) {
         log.info("Restoring todo id={}", id);
         if (!ownership.canAccess(id)) return 0;
-        return todoMapper.restoreById(id);
+        int restored = todoMapper.restoreById(id);
+        if (restored > 0) auditLogService.record("TODO_RESTORED", id, "restored");
+        return restored;
     }
 
     private List<Todo> visible(List<Todo> todos) {
