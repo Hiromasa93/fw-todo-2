@@ -10,6 +10,7 @@
     --on-primary: #ffffff;
     --danger: #b91c1c;
     --danger-background: #fee2e2;
+    --due-soon-background: #fef3c7;
     --pin: #92400e;
     --saturday-background: #e0f2fe;
     --holiday-background: #fef3c7;
@@ -33,6 +34,7 @@
     --on-primary: #0f172a;
     --danger: #fca5a5;
     --danger-background: #451a1a;
+    --due-soon-background: #3b2f16;
     --pin: #fbbf24;
     --saturday-background: #172f46;
     --holiday-background: #3b2f16;
@@ -91,6 +93,15 @@ body {
 .todo-table tbody tr.overdue {
     background-color: var(--danger-background);
 }
+.todo-table tbody tr.overdue > td {
+    background-color: var(--danger-background);
+}
+.todo-table tbody tr.due-soon {
+    background-color: var(--due-soon-background);
+}
+.todo-table tbody tr.due-soon > td {
+    background-color: var(--due-soon-background);
+}
 
 /* Task list view modes */
 .view-switcher {
@@ -126,6 +137,9 @@ body {
 .todo-table.view-list thead { display: none; }
 .todo-table.view-list tbody tr { background: var(--surface); }
 .todo-table.view-list tbody tr.overdue { background: var(--danger-background); }
+.todo-table.view-list tbody tr.overdue > td { background: var(--danger-background); }
+.todo-table.view-list tbody tr.due-soon { background: var(--due-soon-background); }
+.todo-table.view-list tbody tr.due-soon > td { background: var(--due-soon-background); }
 .todo-table.view-list td:first-child { border-radius: 8px 0 0 8px; }
 .todo-table.view-list td:last-child { border-radius: 0 8px 8px 0; }
 
@@ -146,6 +160,9 @@ body {
     background: var(--surface);
 }
 .todo-table.view-grid tbody tr.overdue { background: var(--danger-background); }
+.todo-table.view-grid tbody tr.overdue > td { background: var(--danger-background); }
+.todo-table.view-grid tbody tr.due-soon { background: var(--due-soon-background); }
+.todo-table.view-grid tbody tr.due-soon > td { background: var(--due-soon-background); }
 .todo-table.view-grid td {
     display: block;
     overflow-wrap: anywhere;
@@ -172,6 +189,9 @@ body {
         background: var(--surface);
     }
     .todo-table.view-list tbody tr.overdue { background: var(--danger-background); }
+    .todo-table.view-list tbody tr.overdue > td { background: var(--danger-background); }
+    .todo-table.view-list tbody tr.due-soon { background: var(--due-soon-background); }
+    .todo-table.view-list tbody tr.due-soon > td { background: var(--due-soon-background); }
     .todo-table.view-list td,
     .todo-table.view-list td:first-child,
     .todo-table.view-list td:last-child {

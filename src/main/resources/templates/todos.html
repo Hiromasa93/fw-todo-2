@@ -8,7 +8,7 @@
     <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
     <meta name="_csrf_parameter" th:if="${_csrf != null}" th:content="${_csrf.parameterName}">
     <th:block th:replace="~{fragments/theme :: head}"></th:block>
-    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/style.css?v=deadline-colors-20261130">
     <script th:src="@{/js/quick-input.js}" defer></script>
 </head>
 <body>
@@ -75,6 +75,7 @@
             </thead>
             <tbody>
                 <tr th:each="todo : ${todos}" tabindex="0" data-shortcut-task
+                    th:classappend="${!todo.completed and todo.dueDate != null and todo.dueDate.isBefore(today)} ? ' overdue' : (${!todo.completed and todo.dueDate != null and !todo.dueDate.isBefore(today) and !todo.dueDate.isAfter(today.plusDays(3))} ? ' due-soon' : '')"
                     th:attr="data-due-date=${todo.dueDate},data-completed=${todo.completed}">
                     <td th:if="${!trash}">
                         <input class="todo-select" type="checkbox" name="ids" th:value="${todo.id}"
@@ -183,16 +184,6 @@
             window.setTimeout(() => flashMessage.remove(), 5000);
         }
 
-        const today = new Date();
-        const todayDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-
-        document.querySelectorAll('.todo-table tbody tr').forEach(row => {
-            const dueDate = row.dataset.dueDate;
-            const completed = row.dataset.completed === 'true';
-            if (dueDate && dueDate < todayDate && !completed) {
-                row.classList.add('overdue');
-            }
-        });
     </script>
     <th:block th:replace="~{fragments/shortcuts :: controls}"></th:block>
 </body>

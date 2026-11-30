@@ -1,6 +1,7 @@
 package com.example.todoapp;
 
 import java.util.List;
+import java.time.LocalDate;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -63,6 +64,7 @@ public class HomeController {
         model.addAttribute("order", order);
         model.addAttribute("includeCompleted", includeCompleted);
         model.addAttribute("trash", trashView);
+        model.addAttribute("today", LocalDate.now());
         return "todos";
     }
 
